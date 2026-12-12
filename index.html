@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Saldo Estoque" />
+  <title>Saldo de Estoque — Produtos</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Lock / Login Screen -->
+  <section class="lock-screen" id="lockScreen" aria-label="Tela de acesso">
+    <div class="lock-card">
+      <div class="lock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h2>Saldo de Estoque</h2>
+      <p class="lock-subtitle">Digite a senha para acessar os produtos</p>
+
+      <form id="lockForm" autocomplete="off">
+        <div class="lock-input-wrap">
+          <input
+            type="password"
+            id="lockPassword"
+            placeholder="Senha de acesso (Usuário ou Admin)"
+            required
+            aria-label="Senha de acesso"
+          />
+          <button type="button" class="lock-eye-btn" id="btnToggleLockPw" aria-label="Mostrar ou ocultar senha">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <label class="lock-remember">
+          <input type="checkbox" id="lockRemember" checked />
+          <span>Manter conectado neste aparelho</span>
+        </label>
+
+        <p class="lock-error hidden" id="lockError" role="alert">Senha incorreta. Tente novamente.</p>
+
+        <button type="submit" class="lock-btn">Entrar</button>
+      </form>
+    </div>
+
+    <div class="lock-logo-wrap">
+      <img src="assets/logo-vhl.png" alt="VHL Perfuração — Solução em perfuração e mineração" class="lock-logo" />
+    </div>
+  </section>
+
+  <div class="app-shell hidden" id="appShell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title-row">
+              <h1>Saldo de Estoque</h1>
+              <span class="role-badge" id="roleBadge">Usuário</span>
+            </div>
+            <p class="subtitle" id="headerSubtitle">Carregando produtos...</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="btnPrivacy"
+            title="Ocultar/Mostrar Custo e Taxa"
+            aria-label="Ocultar ou mostrar Custo e Taxa"
+            aria-pressed="false"
+          >
+            <svg class="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg class="icon-eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="btnLock"
+            title="Bloquear acesso"
+            aria-label="Bloquear acesso"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Visible Top Quick Actions -->
+      <div class="top-quick-actions">
+        <button type="button" class="quick-action-btn primary" id="btnRefresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/>
+            <polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          <span>Atualizar Dados</span>
+        </button>
+        <button type="button" class="quick-action-btn admin-only" id="btnImport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Importar Planilha</span>
+        </button>
+        <button type="button" class="quick-action-btn admin-only" id="btnAddProduct">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Novo Produto</span>
+        </button>
+      </div>
+
+      <!-- Sticky Search & Filters -->
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Buscar código, descrição, ref. ou marca..."
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            aria-label="Buscar produtos"
+          />
+          <button type="button" id="btnClearSearch" class="clear-btn hidden" aria-label="Limpar busca">×</button>
+        </div>
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="filters-row" role="region" aria-label="Filtros rápidos">
+        <div class="chips-bar">
+          <div class="chip-group">
+            <button type="button" class="chip active" data-stock="all">Todos</button>
+            <button type="button" class="chip" data-stock="in">Em estoque</button>
+            <button type="button" class="chip" data-stock="zero">Zerados</button>
+          </div>
+          <div class="view-toggle" role="group" aria-label="Modo de visualização">
+            <button type="button" class="view-btn active" id="btnViewCards" data-view="cards" title="Visualizar em cartões" aria-label="Visualizar em cartões">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>
+            </button>
+            <button type="button" class="view-btn" id="btnViewTable" data-view="table" title="Visualizar em colunas" aria-label="Visualizar em colunas">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="select-group">
+          <select id="brandSelect" aria-label="Filtrar por marca">
+            <option value="">Todas as marcas</option>
+          </select>
+          <select id="sortSelect" aria-label="Ordenar produtos">
+            <option value="codigo_asc">Código ↑</option>
+            <option value="descricao_asc">Descrição A–Z</option>
+            <option value="qtde_desc">Maior Saldo</option>
+            <option value="qtde_asc">Menor Saldo</option>
+            <option value="venda_desc">Maior Venda</option>
+            <option value="venda_asc">Menor Venda</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Summary Strip -->
+    <section class="summary-strip" aria-label="Resumo">
+      <div class="summary-pill">
+        <span class="summary-label">Exibindo</span>
+        <strong class="summary-val" id="statCount">0</strong>
+      </div>
+      <div class="summary-pill">
+        <span class="summary-label">Com saldo</span>
+        <strong class="summary-val text-green" id="statInStock">0</strong>
+      </div>
+      <div class="summary-pill">
+        <span class="summary-label">Zerados</span>
+        <strong class="summary-val text-red" id="statZero">0</strong>
+      </div>
+    </section>
+
+    <!-- Product List -->
+    <main class="product-list" id="productList" aria-live="polite"></main>
+
+    <!-- Load More / Footer -->
+    <div class="list-footer" id="listFooter">
+      <button type="button" class="btn-load-more hidden" id="btnLoadMore">Carregar mais produtos</button>
+      <p class="end-note hidden" id="endNote"></p>
+    </div>
+  </div>
+
+  <!-- Product Detail Bottom Sheet -->
+  <div class="sheet-backdrop hidden" id="detailBackdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="bottom-sheet" id="detailSheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div class="sheet-badges">
+          <span class="badge-code" id="sheetCode">#0</span>
+          <span class="badge-brand" id="sheetBrand">MARCA</span>
+        </div>
+        <button type="button" class="sheet-close" id="btnCloseSheet" aria-label="Fechar detalhes">×</button>
+      </div>
+
+      <h2 class="sheet-title" id="sheetTitle">Descrição do Produto</h2>
+
+      <div class="sheet-ref-row">
+        <div>
+          <span class="meta-label">Referência</span>
+          <strong class="meta-val" id="sheetRef">—</strong>
+        </div>
+        <button type="button" class="btn-copy" id="btnCopyRef">Copiar Ref.</button>
+      </div>
+
+      <div class="sheet-stock-card" id="sheetStockCard">
+        <div>
+          <span class="meta-label">Saldo em Estoque</span>
+          <div class="sheet-stock-qty" id="sheetQty">0 PC</div>
+        </div>
+        <span class="stock-status-pill" id="sheetStockStatus">Em estoque</span>
+      </div>
+
+      <div class="sheet-metrics">
+        <div class="metric-box private-field">
+          <span class="metric-label">Custo</span>
+          <strong class="metric-val" id="sheetCost">R$ 0,00</strong>
+        </div>
+        <div class="metric-box highlight">
+          <span class="metric-label">Venda</span>
+          <strong class="metric-val" id="sheetPrice">R$ 0,00</strong>
+        </div>
+        <div class="metric-box private-field">
+          <span class="metric-label">Taxa (Markup)</span>
+          <strong class="metric-val" id="sheetTax">0,00%</strong>
+        </div>
+        <div class="metric-box private-field">
+          <span class="metric-label">Margem Unit.</span>
+          <strong class="metric-val" id="sheetMargin">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="sheet-totals private-field">
+        <div class="total-row">
+          <span>Total Custo (Qtde × Custo)</span>
+          <strong id="sheetTotalCost">R$ 0,00</strong>
+        </div>
+        <div class="total-row">
+          <span>Total Venda (Qtde × Venda)</span>
+          <strong id="sheetTotalSale">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn-secondary" id="btnCopyCode">Copiar Código</button>
+        <button type="button" class="btn-primary" id="btnCopySummary">Copiar Resumo</button>
+      </div>
+      <button type="button" class="btn-edit-product admin-only" id="btnEditProduct">Editar Produto (Admin)</button>
+    </div>
+  </div>
+
+  <!-- Admin Edit / Create Product Modal -->
+  <div class="sheet-backdrop hidden" id="editBackdrop" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="editTitle" style="margin:0;">Editar Produto</h2>
+        <button type="button" class="sheet-close" id="btnCloseEdit" aria-label="Fechar edição">×</button>
+      </div>
+      <form id="editForm" class="edit-form">
+        <div class="edit-grid-2">
+          <label class="edit-field">
+            <span>Código</span>
+            <input type="text" id="editCodigo" required />
+          </label>
+          <label class="edit-field">
+            <span>Unidade</span>
+            <input type="text" id="editUnidade" placeholder="PC, UNID..." />
+          </label>
+        </div>
+        <label class="edit-field">
+          <span>Descrição</span>
+          <input type="text" id="editDescricao" required />
+        </label>
+        <div class="edit-grid-2">
+          <label class="edit-field">
+            <span>Referência</span>
+            <input type="text" id="editReferencia" />
+          </label>
+          <label class="edit-field">
+            <span>Marca</span>
+            <input type="text" id="editMarca" />
+          </label>
+        </div>
+        <div class="edit-grid-2">
+          <label class="edit-field">
+            <span>Saldo em Estoque</span>
+            <input type="number" id="editQtde" step="any" required />
+          </label>
+          <label class="edit-field">
+            <span>Custo (R$)</span>
+            <input type="number" id="editCusto" step="0.01" required />
+          </label>
+        </div>
+        <div class="edit-grid-2">
+          <label class="edit-field">
+            <span>Venda (R$)</span>
+            <input type="number" id="editVenda" step="0.01" required />
+          </label>
+          <label class="edit-field">
+            <span>Taxa (%)</span>
+            <input type="number" id="editTaxa" step="0.01" />
+          </label>
+        </div>
+        <div class="sheet-actions" style="margin-top: 8px;">
+          <button type="button" class="btn-secondary" id="btnCancelEdit">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import Spreadsheet Modal -->
+  <div class="sheet-backdrop hidden" id="importBackdrop" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="importTitle" style="margin:0;">Atualizar Planilha</h2>
+        <button type="button" class="sheet-close" id="btnCloseImport" aria-label="Fechar">×</button>
+      </div>
+      <p class="import-desc">
+        Selecione um arquivo <strong>.xls</strong>, <strong>.xlsx</strong> ou <strong>.csv</strong> atualizado do seu celular para substituir os dados salvos localmente.
+      </p>
+      <label class="file-dropzone" for="fileInput">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/>
+          <line x1="9" y1="15" x2="15" y2="15"/>
+        </svg>
+        <span>Toque para escolher o arquivo</span>
+        <small>tb-p.xls, .xlsx ou .csv</small>
+        <input type="file" id="fileInput" accept=".xls,.xlsx,.csv" hidden />
+      </label>
+      <div class="import-status hidden" id="importStatus"></div>
+      <div class="sheet-actions" style="margin-top: 14px;">
+        <button type="button" class="btn-secondary" id="btnResetData">Restaurar Original</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Selection Bar -->
+  <div class="selection-bar hidden" id="selectionBar" role="region" aria-label="Barra de seleção">
+    <div class="selection-info">
+      <strong id="selectionCount">0 selecionados</strong>
+      <button type="button" class="selection-clear" id="btnClearSelection">Limpar</button>
+    </div>
+    <button type="button" class="selection-open-btn" id="btnOpenOrder">Abrir Pedido</button>
+  </div>
+
+  <!-- Selection / Order Modal -->
+  <div class="sheet-backdrop hidden" id="orderBackdrop" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+    <div class="bottom-sheet order-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title" id="orderTitle" style="margin:0;">Pedido / Seleção</h2>
+          <p class="order-subtitle" id="orderSubtitle">0 itens selecionados</p>
+        </div>
+        <button type="button" class="sheet-close" id="btnCloseOrder" aria-label="Fechar seleção">×</button>
+      </div>
+
+      <div class="order-items" id="orderItems"></div>
+
+      <div class="order-summary">
+        <div class="total-row">
+          <span>Total de itens / unidades</span>
+          <strong id="orderTotalUnits">0 itens (0 un.)</strong>
+        </div>
+        <div class="total-row highlight-row private-field">
+          <span>Total Custo</span>
+          <strong id="orderTotalCost">R$ 0,00</strong>
+        </div>
+        <div class="total-row">
+          <span>Total Venda</span>
+          <strong id="orderTotalSale">R$ 0,00</strong>
+        </div>
+        <p class="order-cost-note private-field">* Preço de custo baseado nas últimas compras.</p>
+      </div>
+
+      <label class="order-toggle-row">
+        <input type="checkbox" id="chkHideOrderValues" checked />
+        <span>Ocultar valores no WhatsApp e CSV</span>
+      </label>
+
+      <label class="order-toggle-row">
+        <input type="checkbox" id="chkHideOrderStock" checked />
+        <span>Ocultar saldo em estoque no WhatsApp e CSV</span>
+      </label>
+
+      <div class="order-actions">
+        <button type="button" class="btn-secondary" id="btnExportOrderCsv">Exportar CSV</button>
+        <button type="button" class="btn-secondary" id="btnCopyOrder">Copiar WhatsApp</button>
+        <button type="button" class="btn-whatsapp" id="btnSendWhatsApp">Enviar WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Embedded fallback data for file:// usage + app logic -->
+  <script src="data/produtos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
