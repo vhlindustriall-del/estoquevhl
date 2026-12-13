@@ -375,13 +375,27 @@
   }
 
   function applyFilters() {
-    const terms = normalize(state.search).split(/\s+/).filter(Boolean);
+    const rawQuery = normalize(state.search);
+    const hasWildcard = rawQuery.includes('%');
+    let wildcardRegex = null;
+    let terms = [];
+
+    if (hasWildcard) {
+      const escapedParts = rawQuery
+        .split('%')
+        .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      wildcardRegex = new RegExp(escapedParts.join('.*'));
+    } else {
+      terms = rawQuery.split(/\s+/).filter(Boolean);
+    }
 
     let list = state.allProducts.filter((p) => {
       if (state.stockFilter === 'in' && p.qtde <= 0) return false;
       if (state.stockFilter === 'zero' && p.qtde > 0) return false;
       if (state.brandFilter && p.marca !== state.brandFilter) return false;
-      if (terms.length > 0) {
+      if (wildcardRegex) {
+        if (!wildcardRegex.test(p._search)) return false;
+      } else if (terms.length > 0) {
         for (const t of terms) {
           if (!p._search.includes(t)) return false;
         }
@@ -1122,7 +1136,6 @@
 
   els.btnPrivacy.addEventListener('click', () => {
     setPrivacyMode(!state.privacyMode);
-    closeMenu();
     showToast(state.privacyMode ? 'Custo e Taxa ocultos' : 'Custo e Taxa visíveis');
   });
 
