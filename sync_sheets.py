@@ -117,11 +117,15 @@ def main() -> int:
     os.makedirs("data", exist_ok=True)
     compact_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
-    with open("data/produtos.json", "w", encoding="utf-8") as f:
-        f.write(compact_json)
+    targets = [("data/produtos.json", "data/produtos.js")]
+    if os.path.exists("produtos.json") or os.path.exists("produtos.js"):
+        targets.append(("produtos.json", "produtos.js"))
 
-    with open("data/produtos.js", "w", encoding="utf-8") as f:
-        f.write(f"window.PRODUTOS_DATA = {compact_json};")
+    for json_path, js_path in targets:
+        with open(json_path, "w", encoding="utf-8") as f:
+            f.write(compact_json)
+        with open(js_path, "w", encoding="utf-8") as f:
+            f.write(f"window.PRODUTOS_DATA = {compact_json};")
 
     print(f"Sincronizado: {len(items)} produtos em {now_br}")
     return 0

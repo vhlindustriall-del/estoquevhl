@@ -193,7 +193,8 @@
     }
 
     try {
-      const res = await fetch('data/produtos.json');
+      let res = await fetch(`data/produtos.json?t=${Date.now()}`);
+      if (!res.ok) res = await fetch(`produtos.json?t=${Date.now()}`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       applyDataset(data);
@@ -990,7 +991,8 @@
         applyDataset(JSON.parse(saved));
         showToast('Dados locais recarregados!');
       } else if (location.protocol.startsWith('http')) {
-        const res = await fetch(`data/produtos.json?t=${Date.now()}`);
+        let res = await fetch(`data/produtos.json?t=${Date.now()}`);
+        if (!res.ok) res = await fetch(`produtos.json?t=${Date.now()}`);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         applyDataset(data);

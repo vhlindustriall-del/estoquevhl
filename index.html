@@ -448,6 +448,7 @@
 
   <!-- Embedded fallback data for file:// usage + app logic -->
   <script src="data/produtos.js"></script>
+  <script>if (!window.PRODUTOS_DATA) { document.write('<script src="produtos.js"><\/script>'); }</script>
   <script src="app.js"></script>
 </body>
 </html>
