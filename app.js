@@ -190,10 +190,11 @@
     return data;
   }
 
-  async function fetchRemoteDataset() {
+  async function fetchRemoteDataset(force = false) {
     if (LIVE_API_URL) {
       try {
-        const liveData = await tryFetchJson(LIVE_API_URL);
+        const url = force ? `${LIVE_API_URL}?force=1` : LIVE_API_URL;
+        const liveData = await tryFetchJson(url);
         return liveData;
       } catch (err) {
         console.warn('Falha na API ao vivo (Apps Script), tentando GitHub:', err);
@@ -1075,7 +1076,10 @@
     els.btnRefresh.classList.add('spinning');
     try {
       if (location.protocol.startsWith('http')) {
-        const remoteData = await fetchRemoteDataset();
+        const remoteData = await fetchRemoteDataset(true);
+        try {
+          localStorage.setItem(STORAGE_KEY_CLOUD_CACHE, JSON.stringify(remoteData));
+        } catch {}
         localStorage.removeItem(STORAGE_KEY_DATA);
         applyDataset(remoteData);
         showToast('Dados atualizados da nuvem!');
