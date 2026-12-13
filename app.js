@@ -172,19 +172,47 @@
     }
   }
 
+  async function fetchRemoteDataset() {
+    const bust = Date.now();
+    let res = await fetch(`data/produtos.json?t=${bust}`, { cache: 'no-store' });
+    if (!res.ok) {
+      res = await fetch(`produtos.json?t=${bust}`, { cache: 'no-store' });
+    }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
   // Load initial dataset
   async function loadData() {
+    let localData = null;
     try {
       const saved = localStorage.getItem(STORAGE_KEY_DATA);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed.produtos)) {
-          applyDataset(parsed);
-          return;
-        }
+        if (Array.isArray(parsed.produtos)) localData = parsed;
       }
     } catch (e) {
       console.warn('Erro ao ler dados locais:', e);
+    }
+
+    if (location.protocol.startsWith('http')) {
+      try {
+        const remoteData = await fetchRemoteDataset();
+        const remoteTime = new Date(remoteData.updatedAt || 0).getTime();
+        const localTime = localData ? new Date(localData.updatedAt || 0).getTime() : 0;
+        if (!localData || remoteTime >= localTime) {
+          localStorage.removeItem(STORAGE_KEY_DATA);
+          applyDataset(remoteData);
+          return;
+        }
+      } catch (e) {
+        console.warn('Falha ao buscar dados remotos, usando fallback:', e);
+      }
+    }
+
+    if (localData) {
+      applyDataset(localData);
+      return;
     }
 
     if (window.PRODUTOS_DATA && Array.isArray(window.PRODUTOS_DATA.produtos)) {
@@ -192,22 +220,13 @@
       return;
     }
 
-    try {
-      let res = await fetch(`data/produtos.json?t=${Date.now()}`);
-      if (!res.ok) res = await fetch(`produtos.json?t=${Date.now()}`);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      applyDataset(data);
-    } catch (err) {
-      els.headerSubtitle.textContent = 'Erro ao carregar planilha';
-      els.productList.innerHTML = `
-        <div class="empty-state">
-          <strong>Não foi possível carregar os produtos</strong>
-          <p>Verifique se a pasta <code>data/</code> está junto ao app ou importe a planilha manualmente.</p>
-        </div>
-      `;
-      console.error(err);
-    }
+    els.headerSubtitle.textContent = 'Erro ao carregar planilha';
+    els.productList.innerHTML = `
+      <div class="empty-state">
+        <strong>Não foi possível carregar os produtos</strong>
+        <p>Verifique se o arquivo <code>produtos.json</code> está junto ao app ou importe a planilha manualmente.</p>
+      </div>
+    `;
   }
 
   function applyDataset(payload) {
@@ -986,24 +1005,18 @@
   els.btnRefresh.addEventListener('click', async () => {
     els.btnRefresh.classList.add('spinning');
     try {
-      const saved = localStorage.getItem(STORAGE_KEY_DATA);
-      if (saved) {
-        applyDataset(JSON.parse(saved));
-        showToast('Dados locais recarregados!');
-      } else if (location.protocol.startsWith('http')) {
-        let res = await fetch(`data/produtos.json?t=${Date.now()}`);
-        if (!res.ok) res = await fetch(`produtos.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        applyDataset(data);
-        showToast('Dados atualizados da base!');
+      if (location.protocol.startsWith('http')) {
+        const remoteData = await fetchRemoteDataset();
+        localStorage.removeItem(STORAGE_KEY_DATA);
+        applyDataset(remoteData);
+        showToast('Dados atualizados da nuvem!');
       } else {
         await loadData();
         showToast('Dados recarregados!');
       }
     } catch {
       await loadData();
-      showToast('Dados recarregados!');
+      showToast('Dados locais recarregados!');
     } finally {
       setTimeout(() => els.btnRefresh.classList.remove('spinning'), 350);
     }
