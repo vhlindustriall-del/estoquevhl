@@ -172,14 +172,49 @@
     }
   }
 
-  async function fetchRemoteDataset() {
-    const bust = Date.now();
-    let res = await fetch(`data/produtos.json?t=${bust}`, { cache: 'no-store' });
-    if (!res.ok) {
-      res = await fetch(`produtos.json?t=${bust}`, { cache: 'no-store' });
-    }
+  const RAW_GITHUB_URLS = [
+    'https://raw.githubusercontent.com/vhlindustriall-del/estoquevhl/main/produtos.json',
+    'https://raw.githubusercontent.com/vhlindustriall-del/estoquevhl/main/data/produtos.json',
+  ];
+
+  async function tryFetchJson(url) {
+    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, {
+      cache: 'no-store',
+    });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    return res.json();
+    const data = await res.json();
+    if (!data || !Array.isArray(data.produtos)) throw new Error('Invalid payload');
+    return data;
+  }
+
+  async function fetchRemoteDataset() {
+    const candidates = ['data/produtos.json', 'produtos.json'];
+    if (location.hostname.endsWith('github.io')) {
+      candidates.unshift(...RAW_GITHUB_URLS);
+    }
+
+    let best = null;
+    let bestTime = -1;
+
+    for (const url of candidates) {
+      try {
+        const data = await tryFetchJson(url);
+        const t = new Date(data.updatedAt || 0).getTime() || 0;
+        if (!best || t > bestTime) {
+          best = data;
+          bestTime = t;
+        }
+        // If we already got a valid response from raw.githubusercontent.com, no need to wait for all
+        if (url.startsWith('https://raw.githubusercontent.com/') && best) {
+          break;
+        }
+      } catch {
+        // Try next candidate
+      }
+    }
+
+    if (!best) throw new Error('Nenhuma fonte remota disponível');
+    return best;
   }
 
   // Load initial dataset
@@ -1167,10 +1202,7 @@
     els.lockPassword.value = '';
     els.lockScreen.classList.add('hidden');
     els.appShell.classList.remove('hidden');
-    if (!dataLoaded) {
-      dataLoaded = true;
-      loadData();
-    }
+    loadData();
   }
 
   function lockApp() {
@@ -1202,6 +1234,17 @@
   });
 
   els.btnLock.addEventListener('click', lockApp);
+
+  // Auto-sync when app returns to foreground on smartphone
+  let lastSyncCheck = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (els.appShell.classList.contains('hidden')) return;
+    if (!location.protocol.startsWith('http')) return;
+    if (Date.now() - lastSyncCheck < 30000) return;
+    lastSyncCheck = Date.now();
+    loadData();
+  });
 
   // Init
   setPrivacyMode(localStorage.getItem(STORAGE_KEY_PRIVACY) === '1');
