@@ -173,7 +173,7 @@
     }
   }
 
-  const LIVE_API_URL = 'https://script.google.com/macros/s/AKfycbyZWMrCeHwH8elAGpQzbpJSapuxSCrwHCqnB307SzZgmyEknQpAhSYh8i3XZJLOdgDO/exec'; // URL do Google Apps Script para sincronização instantânea
+  const LIVE_API_URL = 'https://script.google.com/macros/s/AKfycbwQO1Lre08V2aR-GrrNBf5YznLQ0Rf-dnPYd3LePDlSAdyUdIl-OSEI-hFQ-AUEwVdl/exec'; // URL do Google Apps Script para sincronização instantânea
 
   const RAW_GITHUB_URLS = [
     'https://raw.githubusercontent.com/vhlindustriall-del/estoquevhl/main/produtos.json',
