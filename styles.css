@@ -1574,3 +1574,57 @@ body.role-user .admin-only {
   border-color: #fecaca;
   color: var(--red);
 }
+
+/* Hamburger Menu Drawer */
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.menu-item-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.menu-item-btn svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.menu-item-btn.primary {
+  background: var(--primary-soft);
+  border-color: #bae6fd;
+  color: #0369a1;
+}
+
+.menu-item-btn.danger {
+  background: var(--red-soft);
+  border-color: #fecaca;
+  color: var(--red);
+}
+
+.menu-item-btn[aria-pressed='true'] {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.menu-item-btn.spinning svg {
+  animation: spin 0.7s linear infinite;
+}

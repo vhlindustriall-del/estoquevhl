@@ -40,6 +40,10 @@
     lockRemember: document.getElementById('lockRemember'),
     lockError: document.getElementById('lockError'),
     btnLock: document.getElementById('btnLock'),
+    btnMenu: document.getElementById('btnMenu'),
+    menuBackdrop: document.getElementById('menuBackdrop'),
+    btnCloseMenu: document.getElementById('btnCloseMenu'),
+    privacyLabel: document.getElementById('privacyLabel'),
     roleBadge: document.getElementById('roleBadge'),
     headerSubtitle: document.getElementById('headerSubtitle'),
     btnPrivacy: document.getElementById('btnPrivacy'),
@@ -802,6 +806,9 @@
     els.btnPrivacy.setAttribute('aria-pressed', String(enabled));
     els.btnPrivacy.querySelector('.icon-eye-open').classList.toggle('hidden', enabled);
     els.btnPrivacy.querySelector('.icon-eye-closed').classList.toggle('hidden', !enabled);
+    if (els.privacyLabel) {
+      els.privacyLabel.textContent = enabled ? 'Mostrar Custo e Taxa' : 'Ocultar Custo e Taxa';
+    }
     localStorage.setItem(STORAGE_KEY_PRIVACY, enabled ? '1' : '0');
   }
 
@@ -1094,12 +1101,33 @@
     copyText(lines.join('\n'), 'Resumo');
   });
 
+  // Hamburger Menu
+  function openMenu() {
+    els.menuBackdrop.classList.remove('hidden');
+    els.btnMenu.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMenu() {
+    els.menuBackdrop.classList.add('hidden');
+    els.btnMenu.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  els.btnMenu.addEventListener('click', openMenu);
+  els.btnCloseMenu.addEventListener('click', closeMenu);
+  els.menuBackdrop.addEventListener('click', (e) => {
+    if (e.target === els.menuBackdrop) closeMenu();
+  });
+
   els.btnPrivacy.addEventListener('click', () => {
     setPrivacyMode(!state.privacyMode);
+    closeMenu();
     showToast(state.privacyMode ? 'Custo e Taxa ocultos' : 'Custo e Taxa visíveis');
   });
 
   els.btnRefresh.addEventListener('click', async () => {
+    closeMenu();
     els.btnRefresh.classList.add('spinning');
     try {
       if (location.protocol.startsWith('http')) {
@@ -1124,6 +1152,7 @@
 
   // Import modal events
   els.btnImport.addEventListener('click', () => {
+    closeMenu();
     els.importStatus.classList.add('hidden');
     els.importBackdrop.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
@@ -1197,7 +1226,10 @@
     if (e.target === els.editBackdrop) closeEditModal();
   });
 
-  els.btnAddProduct.addEventListener('click', () => openEditModal(null));
+  els.btnAddProduct.addEventListener('click', () => {
+    closeMenu();
+    openEditModal(null);
+  });
   els.btnEditProduct.addEventListener('click', () => {
     if (state.selectedProduct) openEditModal(state.selectedProduct);
   });
@@ -1314,7 +1346,10 @@
     resetUserForm();
   }
 
-  els.btnManageUsers.addEventListener('click', openUsersModal);
+  els.btnManageUsers.addEventListener('click', () => {
+    closeMenu();
+    openUsersModal();
+  });
   els.btnCloseUsers.addEventListener('click', closeUsersModal);
   els.usersBackdrop.addEventListener('click', (e) => {
     if (e.target === els.usersBackdrop) closeUsersModal();
@@ -1454,7 +1489,10 @@
     }
   });
 
-  els.btnLock.addEventListener('click', lockApp);
+  els.btnLock.addEventListener('click', () => {
+    closeMenu();
+    lockApp();
+  });
 
   // Auto-sync when app returns to foreground on smartphone
   let lastSyncCheck = Date.now();
