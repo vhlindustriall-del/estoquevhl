@@ -1107,7 +1107,7 @@
       `*${p.descricao}*`,
       `Marca: ${p.marca || '—'}`,
       `Referência: ${p.referencia || '—'}`,
-      `Saldo em Estoque: ${fmtNum.format(p.qtde)}${unit}`,
+      `Saldo em Estoque: *${fmtNum.format(p.qtde)}${unit}*`,
       `Custo: *${fmtBRL.format(p.custo)}*`,
       `Venda: *${fmtBRL.format(p.venda)}*`,
       `Taxa (Markup): ${fmtPct.format(p.taxa)}%`,
