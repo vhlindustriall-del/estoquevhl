@@ -5,11 +5,13 @@
   const STORAGE_KEY_VIEW = 'saldo_estoque_view_v1';
   const STORAGE_KEY_ORDER_HIDE_VALUES = 'saldo_estoque_order_hide_values_v1';
   const STORAGE_KEY_ORDER_HIDE_STOCK = 'saldo_estoque_order_hide_stock_v1';
+  const STORAGE_KEY_ORDER_HIDE_BRAND = 'saldo_estoque_order_hide_brand_v1';
   const STORAGE_KEY_CLOUD_CACHE = 'saldo_estoque_cloud_cache_v1';
-  const ACCESS_PASSWORDS = {
-    user: '1234',      // Perfil Usuário (somente visualização)
-    admin: 'admin123', // Perfil Admin (editar, importar, criar)
-  };
+  const STORAGE_KEY_USERS = 'saldo_estoque_users_v1';
+  const DEFAULT_USERS = [
+    { id: 'u_user', name: 'Usuário Padrão', password: '1234', role: 'user', active: true },
+    { id: 'u_admin', name: 'Administrador', password: 'admin123', role: 'admin', active: true },
+  ];
   const PAGE_SIZE = 50;
 
   const state = {
@@ -44,7 +46,19 @@
     btnRefresh: document.getElementById('btnRefresh'),
     btnImport: document.getElementById('btnImport'),
     btnAddProduct: document.getElementById('btnAddProduct'),
+    btnManageUsers: document.getElementById('btnManageUsers'),
     btnEditProduct: document.getElementById('btnEditProduct'),
+    // Users Modal (Admin)
+    usersBackdrop: document.getElementById('usersBackdrop'),
+    btnCloseUsers: document.getElementById('btnCloseUsers'),
+    userForm: document.getElementById('userForm'),
+    userNameInput: document.getElementById('userNameInput'),
+    userPassInput: document.getElementById('userPassInput'),
+    userRoleSelect: document.getElementById('userRoleSelect'),
+    userActiveSelect: document.getElementById('userActiveSelect'),
+    btnCancelUserEdit: document.getElementById('btnCancelUserEdit'),
+    btnSaveUser: document.getElementById('btnSaveUser'),
+    usersList: document.getElementById('usersList'),
     // Edit / Create Modal
     editBackdrop: document.getElementById('editBackdrop'),
     editTitle: document.getElementById('editTitle'),
@@ -76,6 +90,7 @@
     orderTotalSale: document.getElementById('orderTotalSale'),
     chkHideOrderValues: document.getElementById('chkHideOrderValues'),
     chkHideOrderStock: document.getElementById('chkHideOrderStock'),
+    chkHideOrderBrand: document.getElementById('chkHideOrderBrand'),
     btnExportOrderCsv: document.getElementById('btnExportOrderCsv'),
     btnCopyOrder: document.getElementById('btnCopyOrder'),
     btnSendWhatsApp: document.getElementById('btnSendWhatsApp'),
@@ -600,7 +615,7 @@
             <div class="order-item-top">
               <div>
                 <div class="order-item-title">#${escapeHtml(p.codigo)} — ${escapeHtml(p.descricao)}</div>
-                <div class="order-item-meta">Ref: ${escapeHtml(p.referencia || '—')} • Saldo em estoque: <strong>${fmtNum.format(p.qtde)}${unit}</strong> • Preço de custo: ${fmtBRL.format(p.custo)}</div>
+                <div class="order-item-meta">Marca: ${escapeHtml(p.marca || '—')} • Ref: ${escapeHtml(p.referencia || '—')} • Saldo em estoque: <strong>${fmtNum.format(p.qtde)}${unit}</strong> • Preço de custo: ${fmtBRL.format(p.custo)}</div>
               </div>
               <button type="button" class="order-remove-btn" data-remove-code="${escapeHtml(p.codigo)}" aria-label="Remover item">×</button>
             </div>
@@ -656,6 +671,7 @@
     const entries = Array.from(state.selectedItems.values());
     const hideValues = els.chkHideOrderValues.checked;
     const hideStock = els.chkHideOrderStock.checked;
+    const hideBrand = els.chkHideOrderBrand.checked;
     let totalUnits = 0;
     let totalCost = 0;
 
@@ -664,6 +680,7 @@
       const sub = orderQty * p.custo;
       totalCost += sub;
       const unit = p.unidade ? ` ${p.unidade}` : '';
+      const brandLine = !hideBrand && p.marca ? `   Marca: ${p.marca}` : null;
       const stockLine = hideStock
         ? null
         : `   Saldo em estoque: ${fmtNum.format(p.qtde)}${unit}`;
@@ -673,6 +690,7 @@
 
       return [
         `${i + 1}. Código: ${p.codigo} | *${p.descricao}*`,
+        brandLine,
         p.referencia ? `   Ref: ${p.referencia}` : null,
         stockLine,
         qtyLine,
@@ -702,8 +720,11 @@
     if (entries.length === 0) return;
     const hideValues = els.chkHideOrderValues.checked;
     const hideStock = els.chkHideOrderStock.checked;
+    const hideBrand = els.chkHideOrderBrand.checked;
 
-    const header = ['Codigo', 'Descricao', 'Referencia', 'Marca', 'Unidade'];
+    const header = ['Codigo', 'Descricao', 'Referencia'];
+    if (!hideBrand) header.push('Marca');
+    header.push('Unidade');
     if (!hideStock) header.push('Saldo_Estoque');
     header.push('Qtde_Pedido');
     if (!hideValues) header.push('Custo_Unit', 'Subtotal_Custo');
@@ -713,9 +734,9 @@
         p.codigo,
         `"${String(p.descricao).replace(/"/g, '""')}"`,
         `"${String(p.referencia || '').replace(/"/g, '""')}"`,
-        `"${String(p.marca || '').replace(/"/g, '""')}"`,
-        p.unidade || '',
       ];
+      if (!hideBrand) row.push(`"${String(p.marca || '').replace(/"/g, '""')}"`);
+      row.push(p.unidade || '');
       if (!hideStock) row.push(String(p.qtde).replace('.', ','));
       row.push(String(orderQty).replace('.', ','));
       if (!hideValues) {
@@ -1023,6 +1044,10 @@
     localStorage.setItem(STORAGE_KEY_ORDER_HIDE_STOCK, els.chkHideOrderStock.checked ? '1' : '0');
   });
 
+  els.chkHideOrderBrand.addEventListener('change', () => {
+    localStorage.setItem(STORAGE_KEY_ORDER_HIDE_BRAND, els.chkHideOrderBrand.checked ? '1' : '0');
+  });
+
   els.productList.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const card = e.target.closest('.product-card');
@@ -1221,22 +1246,179 @@
     showToast(editingOriginalCode !== null ? 'Produto atualizado!' : 'Produto adicionado!');
   });
 
-  // Lock / Login & Role Management
-  let dataLoaded = false;
+  // Admin User Management & Role Auth
+  let editingUserId = null;
 
-  function applyRole(role) {
+  function getUsers() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_USERS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {}
+    return DEFAULT_USERS.map((u) => ({ ...u }));
+  }
+
+  function saveUsers(list) {
+    localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(list));
+  }
+
+  function resetUserForm() {
+    editingUserId = null;
+    els.userNameInput.value = '';
+    els.userPassInput.value = '';
+    els.userRoleSelect.value = 'user';
+    els.userActiveSelect.value = '1';
+    els.btnSaveUser.textContent = 'Cadastrar Usuário';
+    els.btnCancelUserEdit.classList.add('hidden');
+  }
+
+  function renderUsersList() {
+    const users = getUsers();
+    els.usersList.innerHTML = users
+      .map((u) => {
+        const isAdmin = u.role === 'admin';
+        const isActive = u.active !== false;
+        return `
+          <div class="user-card ${isActive ? '' : 'inactive'}">
+            <div class="user-card-info">
+              <div class="user-card-name">
+                <span>${escapeHtml(u.name)}</span>
+                <span class="user-pill ${isAdmin ? 'admin' : ''}">${isAdmin ? 'Admin' : 'Usuário'}</span>
+                ${isActive ? '' : '<span class="user-pill">Inativo</span>'}
+              </div>
+              <div class="user-card-meta">Senha: <code>${escapeHtml(u.password)}</code></div>
+            </div>
+            <div class="user-card-actions">
+              <button type="button" class="btn-mini" data-edit-user="${escapeHtml(u.id)}">Alterar</button>
+              <button type="button" class="btn-mini danger" data-del-user="${escapeHtml(u.id)}">Excluir</button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  function openUsersModal() {
+    if (state.role !== 'admin') return;
+    resetUserForm();
+    renderUsersList();
+    els.usersBackdrop.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeUsersModal() {
+    els.usersBackdrop.classList.add('hidden');
+    document.body.style.overflow = '';
+    resetUserForm();
+  }
+
+  els.btnManageUsers.addEventListener('click', openUsersModal);
+  els.btnCloseUsers.addEventListener('click', closeUsersModal);
+  els.usersBackdrop.addEventListener('click', (e) => {
+    if (e.target === els.usersBackdrop) closeUsersModal();
+  });
+  els.btnCancelUserEdit.addEventListener('click', resetUserForm);
+
+  els.usersList.addEventListener('click', (e) => {
+    const editBtn = e.target.closest('[data-edit-user]');
+    if (editBtn) {
+      const users = getUsers();
+      const u = users.find((x) => x.id === editBtn.dataset.editUser);
+      if (!u) return;
+      editingUserId = u.id;
+      els.userNameInput.value = u.name;
+      els.userPassInput.value = u.password;
+      els.userRoleSelect.value = u.role === 'admin' ? 'admin' : 'user';
+      els.userActiveSelect.value = u.active === false ? '0' : '1';
+      els.btnSaveUser.textContent = 'Salvar Alteração';
+      els.btnCancelUserEdit.classList.remove('hidden');
+      els.userNameInput.focus();
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-del-user]');
+    if (delBtn) {
+      const users = getUsers();
+      const target = users.find((x) => x.id === delBtn.dataset.delUser);
+      if (!target) return;
+      const remainingAdmins = users.filter((x) => x.id !== target.id && x.role === 'admin' && x.active !== false);
+      if (remainingAdmins.length === 0) {
+        showToast('Mantenha pelo menos 1 Admin ativo!');
+        return;
+      }
+      saveUsers(users.filter((x) => x.id !== target.id));
+      if (editingUserId === target.id) resetUserForm();
+      renderUsersList();
+      showToast('Usuário removido!');
+    }
+  });
+
+  els.userForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (state.role !== 'admin') return;
+
+    const name = els.userNameInput.value.trim();
+    const password = els.userPassInput.value.trim();
+    const role = els.userRoleSelect.value === 'admin' ? 'admin' : 'user';
+    const active = els.userActiveSelect.value === '1';
+
+    if (!name || !password) return;
+
+    const users = getUsers();
+    const duplicate = users.find((u) => u.password === password && u.id !== editingUserId);
+    if (duplicate) {
+      showToast(`Senha já usada por ${duplicate.name}!`);
+      return;
+    }
+
+    if (editingUserId) {
+      const activeAdminsAfter = users.filter((u) => {
+        if (u.id === editingUserId) return role === 'admin' && active;
+        return u.role === 'admin' && u.active !== false;
+      });
+      if (activeAdminsAfter.length === 0) {
+        showToast('Mantenha pelo menos 1 Admin ativo!');
+        return;
+      }
+      const idx = users.findIndex((u) => u.id === editingUserId);
+      if (idx >= 0) {
+        users[idx] = { ...users[idx], name, password, role, active };
+      }
+      showToast('Usuário atualizado!');
+    } else {
+      users.push({
+        id: 'u_' + Date.now(),
+        name,
+        password,
+        role,
+        active,
+      });
+      showToast('Usuário cadastrado!');
+    }
+
+    saveUsers(users);
+    resetUserForm();
+    renderUsersList();
+  });
+
+  // Lock / Login & Role Management
+  function applyRole(role, userName) {
     state.role = role === 'admin' ? 'admin' : 'user';
     document.body.classList.toggle('role-user', state.role !== 'admin');
-    els.roleBadge.textContent = state.role === 'admin' ? 'Admin' : 'Usuário';
+    const roleLabel = state.role === 'admin' ? 'Admin' : 'Usuário';
+    els.roleBadge.textContent = userName ? `${roleLabel} • ${userName}` : roleLabel;
     els.roleBadge.classList.toggle('admin', state.role === 'admin');
   }
 
-  function unlockApp(role, remember) {
-    applyRole(role);
+  function unlockApp(authObj, remember) {
+    applyRole(authObj.role, authObj.name);
+    const serialized = JSON.stringify({ role: state.role, name: authObj.name || '' });
     if (remember) {
-      localStorage.setItem(STORAGE_KEY_AUTH, state.role);
+      localStorage.setItem(STORAGE_KEY_AUTH, serialized);
     } else {
-      sessionStorage.setItem(STORAGE_KEY_AUTH, state.role);
+      sessionStorage.setItem(STORAGE_KEY_AUTH, serialized);
     }
     els.lockError.classList.add('hidden');
     els.lockPassword.value = '';
@@ -1263,10 +1445,9 @@
   els.lockForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const entered = els.lockPassword.value.trim();
-    if (entered === ACCESS_PASSWORDS.admin) {
-      unlockApp('admin', els.lockRemember.checked);
-    } else if (entered === ACCESS_PASSWORDS.user) {
-      unlockApp('user', els.lockRemember.checked);
+    const matched = getUsers().find((u) => u.active !== false && u.password === entered);
+    if (matched) {
+      unlockApp(matched, els.lockRemember.checked);
     } else {
       els.lockError.classList.remove('hidden');
       els.lockPassword.select();
@@ -1302,12 +1483,27 @@
   if (savedHideStock !== null) {
     els.chkHideOrderStock.checked = savedHideStock === '1';
   }
-  const savedRole =
+  const savedHideBrand = localStorage.getItem(STORAGE_KEY_ORDER_HIDE_BRAND);
+  if (savedHideBrand !== null) {
+    els.chkHideOrderBrand.checked = savedHideBrand === '1';
+  }
+
+  const rawAuth =
     localStorage.getItem(STORAGE_KEY_AUTH) ||
     sessionStorage.getItem(STORAGE_KEY_AUTH);
 
-  if (savedRole === 'admin' || savedRole === 'user') {
-    unlockApp(savedRole, localStorage.getItem(STORAGE_KEY_AUTH) !== null);
+  let parsedAuth = null;
+  if (rawAuth === 'admin' || rawAuth === 'user') {
+    parsedAuth = { role: rawAuth, name: '' };
+  } else if (rawAuth) {
+    try {
+      const obj = JSON.parse(rawAuth);
+      if (obj && (obj.role === 'admin' || obj.role === 'user')) parsedAuth = obj;
+    } catch {}
+  }
+
+  if (parsedAuth) {
+    unlockApp(parsedAuth, localStorage.getItem(STORAGE_KEY_AUTH) !== null);
   } else {
     els.lockPassword.focus();
   }

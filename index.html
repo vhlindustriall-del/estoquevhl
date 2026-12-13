@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261212-2336" />
+  <link rel="stylesheet" href="styles.css?v=20261213-1553" />
 </head>
 <body>
   <!-- Lock / Login Screen -->
@@ -145,6 +145,15 @@
             <line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
           <span>Novo Produto</span>
+        </button>
+        <button type="button" class="quick-action-btn admin-only" id="btnManageUsers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Usuários</span>
         </button>
       </div>
 
@@ -357,6 +366,52 @@
     </div>
   </div>
 
+  <!-- Admin Manage Users Modal -->
+  <div class="sheet-backdrop hidden" id="usersBackdrop" role="dialog" aria-modal="true" aria-labelledby="usersTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="usersTitle" style="margin:0;">Gerenciar Usuários</h2>
+        <button type="button" class="sheet-close" id="btnCloseUsers" aria-label="Fechar usuários">×</button>
+      </div>
+
+      <form id="userForm" class="edit-form user-form">
+        <div class="edit-grid-2">
+          <label class="edit-field">
+            <span>Nome do usuário</span>
+            <input type="text" id="userNameInput" placeholder="Ex.: João Vendas" required />
+          </label>
+          <label class="edit-field">
+            <span>Senha de acesso</span>
+            <input type="text" id="userPassInput" placeholder="Ex.: 5678" required />
+          </label>
+        </div>
+        <div class="edit-grid-2">
+          <label class="edit-field">
+            <span>Perfil</span>
+            <select id="userRoleSelect" class="edit-select">
+              <option value="user">Usuário (Visualização)</option>
+              <option value="admin">Admin (Completo)</option>
+            </select>
+          </label>
+          <label class="edit-field">
+            <span>Status</span>
+            <select id="userActiveSelect" class="edit-select">
+              <option value="1">Ativo</option>
+              <option value="0">Inativo</option>
+            </select>
+          </label>
+        </div>
+        <div class="sheet-actions">
+          <button type="button" class="btn-secondary hidden" id="btnCancelUserEdit">Cancelar Edição</button>
+          <button type="submit" class="btn-primary" id="btnSaveUser">Cadastrar Usuário</button>
+        </div>
+      </form>
+
+      <div class="users-list" id="usersList"></div>
+    </div>
+  </div>
+
   <!-- Import Spreadsheet Modal -->
   <div class="sheet-backdrop hidden" id="importBackdrop" role="dialog" aria-modal="true" aria-labelledby="importTitle">
     <div class="bottom-sheet">
@@ -435,6 +490,11 @@
         <span>Ocultar saldo em estoque no WhatsApp e CSV</span>
       </label>
 
+      <label class="order-toggle-row">
+        <input type="checkbox" id="chkHideOrderBrand" />
+        <span>Ocultar marca no WhatsApp e CSV</span>
+      </label>
+
       <div class="order-actions">
         <button type="button" class="btn-secondary" id="btnExportOrderCsv">Exportar CSV</button>
         <button type="button" class="btn-secondary" id="btnCopyOrder">Copiar WhatsApp</button>
@@ -449,6 +509,6 @@
   <!-- Embedded fallback data for file:// usage + app logic -->
   <script src="data/produtos.js"></script>
   <script>if (!window.PRODUTOS_DATA) { document.write('<script src="produtos.js"><\/script>'); }</script>
-  <script src="app.js?v=20261212-2336"></script>
+  <script src="app.js?v=20261213-1553"></script>
 </body>
 </html>
