@@ -1105,6 +1105,7 @@
     const lines = [
       `Código: ${p.codigo}`,
       `*${p.descricao}*`,
+      `Marca: ${p.marca || '—'}`,
       `Referência: ${p.referencia || '—'}`,
       `Saldo em Estoque: ${fmtNum.format(p.qtde)}${unit}`,
       `Custo: *${fmtBRL.format(p.custo)}*`,
