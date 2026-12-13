@@ -172,6 +172,8 @@
     }
   }
 
+  const LIVE_API_URL = 'https://script.google.com/macros/s/AKfycbyZWMrCeHwH8elAGpQzbpJSapuxSCrwHCqnB307SzZgmyEknQpAhSYh8i3XZJLOdgDO/exec'; // URL do Google Apps Script para sincronização instantânea
+
   const RAW_GITHUB_URLS = [
     'https://raw.githubusercontent.com/vhlindustriall-del/estoquevhl/main/produtos.json',
     'https://raw.githubusercontent.com/vhlindustriall-del/estoquevhl/main/data/produtos.json',
@@ -188,6 +190,15 @@
   }
 
   async function fetchRemoteDataset() {
+    if (LIVE_API_URL) {
+      try {
+        const liveData = await tryFetchJson(LIVE_API_URL);
+        return liveData;
+      } catch (err) {
+        console.warn('Falha na API ao vivo (Apps Script), tentando GitHub:', err);
+      }
+    }
+
     const candidates = ['data/produtos.json', 'produtos.json'];
     if (location.hostname.endsWith('github.io')) {
       candidates.unshift(...RAW_GITHUB_URLS);
