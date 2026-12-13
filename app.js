@@ -186,6 +186,7 @@
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
+    if (data && data.error) throw new Error(data.error);
     if (!data || !Array.isArray(data.produtos)) throw new Error('Invalid payload');
     return data;
   }
@@ -198,6 +199,7 @@
         return liveData;
       } catch (err) {
         console.warn('Falha na API ao vivo (Apps Script), tentando GitHub:', err);
+        if (force) showToast('Erro na planilha ao vivo: ' + (err.message || 'verifique o Apps Script'));
       }
     }
 
