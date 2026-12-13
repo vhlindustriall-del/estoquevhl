@@ -5,6 +5,7 @@
   const STORAGE_KEY_VIEW = 'saldo_estoque_view_v1';
   const STORAGE_KEY_ORDER_HIDE_VALUES = 'saldo_estoque_order_hide_values_v1';
   const STORAGE_KEY_ORDER_HIDE_STOCK = 'saldo_estoque_order_hide_stock_v1';
+  const STORAGE_KEY_CLOUD_CACHE = 'saldo_estoque_cloud_cache_v1';
   const ACCESS_PASSWORDS = {
     user: '1234',      // Perfil Usuário (somente visualização)
     admin: 'admin123', // Perfil Admin (editar, importar, criar)
@@ -228,7 +229,7 @@
     return best;
   }
 
-  // Load initial dataset
+  // Load initial dataset (instant render from cache + background live sync)
   async function loadData() {
     let localData = null;
     try {
@@ -241,38 +242,60 @@
       console.warn('Erro ao ler dados locais:', e);
     }
 
+    let cloudCache = null;
+    try {
+      const cached = localStorage.getItem(STORAGE_KEY_CLOUD_CACHE);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed.produtos)) cloudCache = parsed;
+      }
+    } catch {}
+
+    // Render immediately from the freshest available local/cached source
+    const initialSource =
+      localData ||
+      cloudCache ||
+      (window.PRODUTOS_DATA && Array.isArray(window.PRODUTOS_DATA.produtos) ? window.PRODUTOS_DATA : null);
+
+    if (initialSource) {
+      applyDataset(initialSource);
+    }
+
     if (location.protocol.startsWith('http')) {
+      els.btnRefresh.classList.add('spinning');
       try {
         const remoteData = await fetchRemoteDataset();
+        try {
+          localStorage.setItem(STORAGE_KEY_CLOUD_CACHE, JSON.stringify(remoteData));
+        } catch {}
+
         const remoteTime = new Date(remoteData.updatedAt || 0).getTime();
         const localTime = localData ? new Date(localData.updatedAt || 0).getTime() : 0;
+        const currentTime = new Date(state.meta.updatedAt || 0).getTime();
+
         if (!localData || remoteTime >= localTime) {
           localStorage.removeItem(STORAGE_KEY_DATA);
-          applyDataset(remoteData);
-          return;
+          if (!initialSource || remoteTime !== currentTime || remoteData.produtos.length !== state.allProducts.length) {
+            applyDataset(remoteData);
+          }
         }
+        return;
       } catch (e) {
         console.warn('Falha ao buscar dados remotos, usando fallback:', e);
+      } finally {
+        els.btnRefresh.classList.remove('spinning');
       }
     }
 
-    if (localData) {
-      applyDataset(localData);
-      return;
+    if (!initialSource) {
+      els.headerSubtitle.textContent = 'Erro ao carregar planilha';
+      els.productList.innerHTML = `
+        <div class="empty-state">
+          <strong>Não foi possível carregar os produtos</strong>
+          <p>Verifique se o arquivo <code>produtos.json</code> está junto ao app ou importe a planilha manualmente.</p>
+        </div>
+      `;
     }
-
-    if (window.PRODUTOS_DATA && Array.isArray(window.PRODUTOS_DATA.produtos)) {
-      applyDataset(window.PRODUTOS_DATA);
-      return;
-    }
-
-    els.headerSubtitle.textContent = 'Erro ao carregar planilha';
-    els.productList.innerHTML = `
-      <div class="empty-state">
-        <strong>Não foi possível carregar os produtos</strong>
-        <p>Verifique se o arquivo <code>produtos.json</code> está junto ao app ou importe a planilha manualmente.</p>
-      </div>
-    `;
   }
 
   function applyDataset(payload) {
